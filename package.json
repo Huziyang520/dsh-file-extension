@@ -8,11 +8,11 @@
   "author": "badwoo",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/badwoo/dsh-file-extension.git"
+    "url": "git+https://github.com/Huziyang520/dsh-file-extension.git"
   },
-  "homepage": "https://github.com/badwoo/dsh-file-extension#readme",
+  "homepage": "https://github.com/Huziyang520/dsh-file-extension#readme",
   "bugs": {
-    "url": "https://github.com/badwoo/dsh-file-extension/issues"
+    "url": "https://github.com/Huziyang520/dsh-file-extension/issues"
   },
   "keywords": [
     "dsh",
