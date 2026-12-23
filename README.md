@@ -7,7 +7,7 @@
 浮现一键 **@** 按钮，删除默认移入**操作系统回收站**而不是直接销毁文件。文件与文件夹可以
 与电脑上的其他位置**双向复制粘贴**。
 
-> **状态：** 已在 dsh `0.2.2-rc.1`（Windows 11，网页版与桌面版）实机验证。见[兼容性](#兼容性)。
+> **状态：** 已在 dsh `0.3.0-rc.4`（Windows 11，网页版与桌面版）实机验证。见[兼容性](#兼容性)。
 
 ## 菜单长什么样
 
@@ -138,7 +138,7 @@
 ## 安装
 
 ```bash
-dsh plugin --profile web add github:badwoo/dsh-file-extension
+dsh plugin --profile web add github:Huziyang520/dsh-file-extension
 ```
 
 随后重启 harness，并在浏览器中硬刷新（`Ctrl+Shift+R`）。
@@ -150,7 +150,7 @@ dsh plugin --profile web add github:badwoo/dsh-file-extension
 ### 从本地目录安装
 
 ```bash
-git clone https://github.com/badwoo/dsh-file-extension.git
+git clone https://github.com/Huziyang520/dsh-file-extension.git
 cd dsh-file-extension
 dsh plugin --profile web add "$(pwd)"
 ```
@@ -183,8 +183,9 @@ curl -i http://127.0.0.1:端口/api/dsh-file-extension/capabilities   # 404
 
 | dsh 版本 | 桌面版（Electron） | 网页版 | 说明 |
 |---|---|---|---|
-| `0.2.2-rc.1` | ✅ 已验证 | ✅ 已验证 | Windows 11；本版本的目标版本，浏览器 E2E 全绿 |
-| `0.2.1-rc.2` | ✅ 已验证 | ✅ 已验证 | 上一版本的目标版本 |
+| `0.3.0-rc.4` | ✅ 已验证 | ✅ 已验证 | Windows 11；本版本的目标版本，实机全绿 |
+| `0.2.2-rc.1` | ✅ 已验证 | ✅ 已验证 | 上一代目标版本，浏览器 E2E 全绿 |
+| `0.2.1-rc.2` | ✅ 已验证 | ✅ 已验证 | 更早的目标版本 |
 | 其他 `0.2.x` | ⚠️ 预期可用 | ⚠️ 预期可用 | 依赖下表中的 `data-files-*` 行属性 |
 
 插件只从官方界面读取三个属性。若未来版本改名，菜单与悬停按钮会**静默失效而不是报错**，
@@ -203,6 +204,11 @@ curl -i http://127.0.0.1:端口/api/dsh-file-extension/capabilities   # 404
 > 并新增了官方的 `contextMenus` 服务。插件不依赖前者（根路径取自容器），
 > 也因此不受影响；后者是可选的替代路径，插件目前仍使用自绘菜单，
 > 因为自绘菜单不引入对新服务的硬依赖，在 `0.2.1` 上也能工作。
+
+> **`0.3` 的适配要点：** 该版本把「在文件管理器中显示」统一到 `desktopFiles` Remote
+> （`canOpen` / `open`），Session Remote 上已无 `openWorkspacePath`；Connection
+> 服务也不再提供 `requestRejection`，鉴权改由 web server 的 `webserver/authorize`
+> 准入链路负责。本版本已按这两点改造，因此不再依赖任何已移除的 API。
 
 ---
 
@@ -354,10 +360,10 @@ node build.mjs       # src/ -> lib/
 
 ```
 src/host/
-  index.js       apply()、Config、HTTP 路由、鉴权
+  index.js       apply()、Config、HTTP 路由（准入交由 web server）
   contract.js    共享错误码、文件名校验、副本命名
   fsops.js       stat / rename / create / remove / copy / download
-  update.js      检查更新（GitHub Release + 语义化版本比较）与 pluginManager 委托更新
+  update.js      检查更新（版本取自包自身 repository，Release / Tag / 清单三级回落）
   trash.js       各平台回收站 + 永久删除降级
 src/client/
   index.js       inject、apply、slot 注册、服务接线、引用 chip 写入
