@@ -250,8 +250,14 @@ curl -i http://127.0.0.1:端口/api/dsh-file-extension/capabilities   # 404
 3. **回收站在宿主侧。** 删除发生在运行宿主进程的机器上，不是运行浏览器的机器。
 4. **下载上限。** 浏览器下载降级默认拒绝超过 32 MiB 的文件（插件配置项
    `maxDownloadBytes`）。
-5. **显示功能依赖 `open-in-app`。** 若某部署未挂载 `session.openWorkspacePath`
-   这个 Remote，「在文件资源管理器中显示」会保持置灰。
+5. **显示功能依赖 `desktopFiles` Remote。** 插件通过
+   `remote.desktopFiles.canOpen()` / `remote.desktopFiles.open({ action: 'reveal' })`
+   请求宿主把路径交给系统文件管理器。若某部署没有桌面载体（`canOpen` 不存在或
+   返回 `false`），「在文件资源管理器中显示」会保持置灰。
+
+   > 旧版本调用的是 `remote.session.openWorkspacePath`，该方法在当前 harness 的
+   > Session Remote 中已不存在（只有 `session/*` 那批会话方法）。调用必然被拒，
+   > 于是该菜单项永久置灰——这正是「在文件资源管理器中显示」始终不可用的原因。
 6. **极小概率竞态。** 宿主会拒绝覆盖已存在的目标，但在检查与写入之间新建的文件仍可能
    被系统级复制覆盖。这与任何保存对话框的窗口期相同。
 7. **检查更新需要能直连 GitHub。** 若宿主机器有 TLS 拦截代理（企业网络常见），
@@ -322,8 +328,14 @@ dsh --profile web --dump-config | grep -A2 "dsh-file-extension"
 | 样式表 | 一个 `<style data-plugin="dsh-file-extension">` | 卸载即移除 |
 | 语言词典 | `ctx.locale.register` | 卸载即移除 |
 
-每条路由都用 `ctx.connection.requestRejection` 鉴权，因此插件路由与官方路由同样受保护：
-未鉴权请求返回 `401`。
+路由**不自行鉴权**：注册时省略 `auth`，即采用 web server 的 `required` 默认策略，
+由 `webserver/authorize` 链路（Connection 插件的凭据校验器）判定，未通过时由服务器
+自己返回 `401`/`403`。插件路由因此与官方路由同样受保护，而无需重复实现鉴权。
+
+> 旧版本用 `ctx.connection.requestRejection(req)` 自行鉴权。该方法在当前 harness 的
+> Connection 服务上**已不存在**，调用抛出后被插件自己的 `catch` 变成 `403`，于是
+> **每一个**插件路由都恒定失败（菜单动作、检查更新全部不可用）。现在改用服务器的
+> 默认准入策略，这条重复鉴权的死路被彻底移除。
 
 ---
 
